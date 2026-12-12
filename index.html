@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Customer Churn Prediction</title>
+<style>
+:root{
+  --biru:#2563eb; --cyan:#06b6d4; --merah:#ef4444; --abu:#94a3b8;
+  --teks:#1e293b; --muda:#475569; --latar:#f1f5f9; --garis:#e2e8f0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--latar);color:var(--teks);padding:22px 16px 60px}
+.wrap{max-width:1100px;margin:0 auto}
+/* hero */
+.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#06b6d4);border-radius:22px;padding:28px 30px;color:#fff}
+.hero h1{font-size:30px;font-weight:800}
+.hero p{font-size:15px;color:#e0e7ff;margin:8px 0 20px;max-width:760px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:16px 18px}
+.kpi b{display:block;font-size:28px;font-weight:700;color:#fff}
+.kpi span{font-size:13px;color:#e0e7ff}
+/* tabs */
+.tabs{display:flex;gap:6px;margin:26px 0 0;flex-wrap:wrap}
+.tab{padding:10px 18px;border-radius:12px 12px 0 0;background:#e2e8f0;color:#475569;font-weight:600;font-size:14px;cursor:pointer;border:none}
+.tab.aktif{background:#fff;color:var(--biru)}
+.panel{background:#fff;border-radius:0 16px 16px 16px;padding:26px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.panel p.ket{color:var(--muda);font-size:14px;margin-bottom:18px}
+.sembunyi{display:none}
+/* form prediksi */
+.baris{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:720px){.baris{grid-template-columns:1fr}}
+.kolom-form{background:#f8fafc;border:1px solid var(--garis);border-radius:12px;padding:10px 14px}
+.kolom-form label{display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:6px}
+.kolom-form .nilai{font-size:15px;font-weight:700;color:var(--biru)}
+select,input[type=number]{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--biru)}
+.radio{display:flex;gap:14px;padding-top:4px}
+.radio label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;cursor:pointer;margin:0}
+button.utama{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;border:none;border-radius:12px;padding:13px 26px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+button.utama:hover{filter:brightness(1.06)}
+.dua-kolom{display:grid;grid-template-columns:3fr 2fr;gap:22px;align-items:start}
+@media(max-width:860px){.dua-kolom{grid-template-columns:1fr}}
+/* kartu hasil */
+.kartu-awal{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;color:#64748b;font-size:14px}
+.kartu{border-radius:18px;padding:22px}
+.kartu .judul{font-size:14px;font-weight:600}
+.kartu .angka{font-size:46px;font-weight:800;line-height:1.15}
+.kartu .sub{font-size:13px;color:#475569;margin-bottom:12px}
+.kartu .bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.kartu .isi{height:100%;border-radius:99px}
+.kartu .saran{margin-top:14px;font-size:14px;color:#1e293b}
+/* tabel & grafik */
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 22px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--garis);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#f8fafc;color:#334155;font-size:13px}
+td em{font-style:normal;font-weight:700;color:var(--biru)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.grid22{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+svg{max-width:100%;height:auto}
+.legenda{font-size:13px;color:var(--muda);margin:6px 0 18px}
+/* cm */
+.cm{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto}
+.cm div{border-radius:10px;padding:14px;text-align:center}
+.cm .lbl{font-size:13px;color:#64748b}
+.cm b{font-size:26px;display:block}
+/* batch */
+.blok-batch{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:860px){.blok-batch{grid-template-columns:1fr}}
+.zona{border:2px dashed #cbd5e1;border-radius:14px;padding:26px;text-align:center;color:#64748b;font-size:14px;cursor:pointer}
+.zona.aktif{border-color:var(--biru);background:#eff6ff;color:var(--biru)}
+.pesan{padding:12px 16px;border-radius:10px;font-size:14px;margin:14px 0}
+.pesan.ok{background:#f0fdf4;border:1px solid #86efac;color:#166534}
+.pesan.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.tautan{display:inline-block;margin-top:6px;color:var(--biru);font-weight:600;font-size:14px}
+footer{max-width:1100px;margin:26px auto 0;font-size:12.5px;color:#94a3b8;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero" id="hero"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab aktif" data-t="prediksi">🎯 Prediksi Nasabah</button>
+    <button class="tab" data-t="ringkasan">📊 Ringkasan Data</button>
+    <button class="tab" data-t="model">⚖️ Perbandingan Model</button>
+    <button class="tab" data-t="faktor">🔎 Faktor Penentu</button>
+    <button class="tab" data-t="batch">📂 Prediksi Banyak (CSV)</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="panel" id="p-prediksi">
+    <div class="dua-kolom">
+      <div>
+        <div class="baris">
+          <div class="kolom-form"><label>Negara</label>
+            <select id="geography"><option>France</option><option>Germany</option><option>Spain</option></select></div>
+          <div class="kolom-form"><label>Jenis Kelamin</label>
+            <select id="gender"><option>Female</option><option>Male</option></select></div>
+        </div>
+        <div class="baris">
+          <div class="kolom-form"><label>Umur (tahun): <span class="nilai" id="v-age"></span></label>
+            <input type="range" id="age" min="18" max="92" value="40" step="1"></div>
+          <div class="kolom-form"><label>Credit Score: <span class="nilai" id="v-credit"></span></label>
+            <input type="range" id="credit_score" min="350" max="850" value="650" step="1"></div>
+        </div>
+        <div class="baris">
+          <div class="kolom-form"><label>Lama Menjadi Nasabah (tahun): <span class="nilai" id="v-tenure"></span></label>
+            <input type="range" id="tenure" min="0" max="10" value="5" step="1"></div>
+          <div class="kolom-form"><label>Jumlah Produk Bank: <span class="nilai" id="v-prod"></span></label>
+            <input type="range" id="num_products" min="1" max="4" value="1" step="1"></div>
+        </div>
+        <div class="baris">
+          <div class="kolom-form"><label>Saldo Rekening</label><input type="number" id="balance" value="80000" min="0"></div>
+          <div class="kolom-form"><label>Perkiraan Gaji</label><input type="number" id="salary" value="100000" min="0"></div>
+        </div>
+        <div class="baris">
+          <div class="kolom-form"><label>Punya Kartu Kredit?</label>
+            <div class="radio">
+              <label><input type="radio" name="card" value="1" checked> Ya</label>
+              <label><input type="radio" name="card" value="0"> Tidak</label>
+            </div></div>
+          <div class="kolom-form"><label>Anggota Aktif?</label>
+            <div class="radio">
+              <label><input type="radio" name="active" value="1" checked> Ya</label>
+              <label><input type="radio" name="active" value="0"> Tidak</label>
+            </div></div>
+        </div>
+        <button class="utama" id="btn-hitung">Hitung Risiko Churn</button>
+      </div>
+      <div id="kartu"><div class="kartu-awal">Isi profil nasabah lalu klik <b>Hitung Risiko Churn</b>.</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="panel sembunyi" id="p-ringkasan">
+    <p class="ket">Pola churn pada data. Makin tinggi batang, makin banyak nasabah yang berhenti.</p>
+    <div class="grid2" id="g-ringkasan"></div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="panel sembunyi" id="p-model">
+    <p class="ket" id="ket-model"></p>
+    <div id="tabel-model"></div>
+    <div class="grid2">
+      <div><h4 style="margin-bottom:10px">Kurva ROC</h4><div id="g-roc"></div></div>
+      <div><h4 style="margin-bottom:10px">Confusion Matrix (<span id="cm-nama"></span>)</h4><div class="cm" id="g-cm"></div></div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="panel sembunyi" id="p-faktor">
+    <p class="ket" id="ket-faktor"></p>
+    <div id="g-faktor"></div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div class="panel sembunyi" id="p-batch">
+    <p class="ket">Unggah CSV dengan kolom: <code>Geography, Gender, CreditScore, Age, Tenure, Balance, NumOfProducts, HasCrCard, IsActiveMember, EstimatedSalary</code>. Prediksi dihitung langsung di browser kamu — data tidak dikirim ke mana pun.</p>
+    <div class="blok-batch">
+      <div>
+        <p class="legenda">Unduh contoh CSV (20 nasabah, siap dipakai):</p>
+        <a class="tautan" id="unduh-contoh" href="#">⬇️ contoh_nasabah.csv</a>
+        <div class="zona" id="zona">📂 Klik atau seret file CSV ke sini</div>
+        <input type="file" id="file-csv" accept=".csv" hidden>
+        <button class="utama" id="btn-batch" style="margin-top:16px">Proses File</button>
+      </div>
+      <div>
+        <div id="hasil-batch"></div>
+        <a class="tautan sembunyi" id="unduh-hasil" href="#">⬇️ Unduh hasil_prediksi_churn.csv</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>Model Gradient Boosting dilatih dari 10.000 data nasabah (Churn_Modelling.csv). Halaman statis ini berjalan penuh di browser — tidak perlu server, tidak akan kedaluwarsa, dan gratis selamanya lewat GitHub Pages.</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmtIDR=x=>x.toLocaleString("id-ID");
+const PCT=x=>(x*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
+
+/* ---------- hero ---------- */
+(function(){
+  const k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+  $("hero").innerHTML=`<h1>🏦 Bank Customer Churn Prediction</h1>
+    <p>Temukan nasabah yang berisiko berhenti memakai layanan bank sebelum mereka benar-benar pergi.
+    Isi profil nasabah untuk mendapat skor risiko, atau unggah banyak nasabah sekaligus.</p>
+    <div class="kpis">${k(fmtIDR(DATA.jumlah),"nasabah dalam data")}
+    ${k(PCT(DATA.churn_rate),"nasabah churn")}
+    ${k(DATA.roc_auc_utama.toFixed(3),"ROC-AUC model utama ("+DATA.nama_utama+")")}
+    ${k(Math.round(DATA.tangkap*100)+"%","churn tertangkap di 20% nasabah teratas")}</div>`;
+})();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("aktif"));
+  t.classList.add("aktif");
+  ["prediksi","ringkasan","model","faktor","batch"].forEach(n=>$("p-"+n).classList.toggle("sembunyi",n!==t.dataset.t));
+}));
+
+/* ---------- inferensi Random Forest ---------- */
+const GEO=DATA.kategori.Geography, GEN=DATA.kategori.Gender;
+function vektor(baris){
+  const v=[];
+  GEO.forEach(g=>v.push(baris.Geography===g?1:0));
+  GEN.forEach(g=>v.push(baris.Gender===g?1:0));
+  DATA.fitur_num.forEach(f=>v.push(Number(baris[f])));
+  return v;
+}
+function prediksiBaris(baris){
+  const x=vektor(baris);
+  let raw=DATA.init;
+  for(const t of DATA.trees){
+    let i=0;
+    while(t.f[i]!==-2) i = x[t.f[i]]<=t.th[i] ? t.l[i] : t.r[i];
+    raw += DATA.lr*t.v[i];
+  }
+  return 1/(1+Math.exp(-raw));
+}
+
+/* ---------- tab 1: prediksi ---------- */
+[["age","v-age"],["credit_score","v-credit"],["tenure","v-tenure"],["num_products","v-prod"]]
+  .forEach(([a,b])=>{const el=$(a),lab=$(b);const u=()=>lab.textContent=el.value;el.addEventListener("input",u);u();});
+
+function kartu(p){
+  let warna,bg,judul,saran;
+  if(p>=.5){warna="#dc2626";bg="#fef2f2";judul="Risiko Churn Tinggi";
+    saran="Prioritaskan untuk dihubungi. Tawarkan program retensi seperti promo khusus, bonus, atau layanan prioritas.";}
+  else if(p>=.3){warna="#d97706";bg="#fffbeb";judul="Risiko Churn Sedang";
+    saran="Pantau nasabah ini. Dorong penggunaan layanan lewat notifikasi atau penawaran produk yang relevan.";}
+  else{warna="#16a34a";bg="#f0fdf4";judul="Risiko Churn Rendah";
+    saran="Nasabah cenderung bertahan. Cukup pertahankan kualitas layanan.";}
+  return `<div class="kartu" style="background:${bg};border:1px solid ${warna}66">
+    <div class="judul" style="color:${warna}">${judul}</div>
+    <div class="angka" style="color:${warna}">${(p*100).toFixed(1)}%</div>
+    <div class="sub">peluang nasabah berhenti memakai layanan</div>
+    <div class="bar"><div class="isi" style="width:${(p*100).toFixed(1)}%;background:${warna}"></div></div>
+    <div class="saran">${saran}</div></div>`;
+}
+$("btn-hitung").addEventListener("click",()=>{
+  const b={Geography:$("geography").value,Gender:$("gender").value,
+    CreditScore:+$("credit_score").value,Age:+$("age").value,Tenure:+$("tenure").value,
+    Balance:+$("balance").value,NumOfProducts:+$("num_products").value,
+    HasCrCard:+document.querySelector("input[name=card]:checked").value,
+    IsActiveMember:+document.querySelector("input[name=active]:checked").value,
+    EstimatedSalary:+$("salary").value};
+  $("kartu").innerHTML=kartu(prediksiBaris(b));
+});
+
+/* ---------- SVG helper ---------- */
+function svgBar(d,w,h){
+  const max=Math.max(...d.nilai)*1.25||1,pad=34,bw=(w-2*pad)/d.label.length*.62;
+  let s=`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  d.label.forEach((lb,i)=>{
+    const x=pad+i*(w-2*pad)/d.label.length, bh=d.nilai[i]/max*(h-64), y=h-40-bh, xc=x+((w-2*pad)/d.label.length-bw)/2;
+    s+=`<rect x="${xc}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="#2563eb"/>
+        <text x="${xc+bw/2}" y="${y-6}" font-size="11" text-anchor="middle" fill="#334155">${d.nilai[i]}%</text>
+        <text x="${xc+bw/2}" y="${h-20}" font-size="11" text-anchor="middle" fill="#64748b">${lb}</text>`;
+  });
+  s+=`<text x="${w/2}" y="16" font-size="13" font-weight="700" text-anchor="middle" fill="#1e293b">${d.judul}</text>
+      <line x1="${pad}" y1="${h-40}" x2="${w-pad}" y2="${h-40}" stroke="#e2e8f0"/></svg>`;
+  return s;
+}
+DATA.ringkasan.forEach(d=>{
+  const div=document.createElement("div");
+  div.innerHTML=svgBar(d,340,260);
+  $("g-ringkasan").appendChild(div);
+});
+
+/* ---------- tab 3 ---------- */
+$("ket-model").innerHTML=`Model terbaik berdasarkan ROC-AUC: <b>${DATA.nama_utama}</b>. Menebak "bertahan" untuk semua nasabah saja sudah menghasilkan akurasi <b>${(DATA.baseline*100).toFixed(1)}%</b>, jadi akurasi baru bermakna jika recall dan presisi untuk kelas churn juga baik.`;
+{
+  const h=`<table><tr><th>Model</th><th>Akurasi</th><th>Presisi</th><th>Recall</th><th>F1-score</th><th>ROC-AUC</th></tr>`+
+    DATA.hasil.map(r=>`<tr><td>${r.Model===DATA.nama_utama?`<em>${r.Model}</em>`:r.Model}</td><td>${r.Akurasi.toFixed(3)}</td><td>${r.Presisi.toFixed(3)}</td><td>${r.Recall.toFixed(3)}</td><td>${r["F1-score"].toFixed(3)}</td><td>${r["ROC-AUC"].toFixed(3)}</td></tr>`).join("")+`</table>`;
+  $("tabel-model").innerHTML=h;
+  // ROC
+  const warna={"Logistic Regression":"#94a3b8","KNN":"#06b6d4","Gradient Boosting":"#2563eb","Random Forest":"#2563eb"};
+  const W=380,H=300,P=42;let roc=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  roc+=`<rect x="${P}" y="10" width="${W-P-10}" height="${H-P-10}" fill="none" stroke="#e2e8f0"/>`;
+  for(const[nama,r] of Object.entries(DATA.roc)){
+    roc+=`<polyline points="${r.fpr.map((f,i)=>`${P+f*(W-P-10)},${H-P-r.tpr[i]*(H-P-10)}`).join(" ")}" fill="none" stroke="${warna[nama]}" stroke-width="2.4"/>`;
+  }
+  roc+=`<line x1="${P}" y1="${H-P}" x2="${W-10}" y2="10" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+    <text x="${W/2}" y="${H-8}" font-size="12" text-anchor="middle" fill="#64748b">False Positive Rate</text>
+    <text x="14" y="${H/2}" font-size="12" fill="#64748b" transform="rotate(-90 14 ${H/2})" text-anchor="middle">True Positive Rate</text>`;
+  let ly=28;
+  for(const[nama,r] of Object.entries(DATA.roc)){
+    roc+=`<line x1="${P+8}" y1="${ly-4}" x2="${P+26}" y2="${ly-4}" stroke="${warna[nama]}" stroke-width="3"/>
+      <text x="${P+32}" y="${ly}" font-size="11" fill="#475569">${nama} (${r.auc.toFixed(3)})</text>`;ly+=17;
+  }
+  roc+=`</svg>`;
+  $("g-roc").innerHTML=roc;
+  // CM
+  $("cm-nama").textContent=DATA.nama_utama;
+  const cm=DATA.cm;
+  const tot=[cm[0][0]+cm[0][1],cm[1][0]+cm[1][1]];
+  $("g-cm").innerHTML=
+    `<div style="background:#eff6ff"><span class="lbl">Aktual Bertahan → Prediksi Bertahan</span><b style="color:#2563eb">${fmtIDR(cm[0][0])}</b><span class="lbl">dari ${fmtIDR(tot[0])} nasabah bertahan</span></div>`+
+    `<div style="background:#fef2f2"><span class="lbl">Aktual Bertahan → Prediksi Churn (salah)</span><b style="color:#dc2626">${fmtIDR(cm[0][1])}</b><span class="lbl">false positive</span></div>`+
+    `<div style="background:#fef2f2"><span class="lbl">Aktual Churn → Prediksi Bertahan (salah)</span><b style="color:#dc2626">${fmtIDR(cm[1][0])}</b><span class="lbl">false negative</span></div>`+
+    `<div style="background:#f0fdf4"><span class="lbl">Aktual Churn → Prediksi Churn</span><b style="color:#16a34a">${fmtIDR(cm[1][1])}</b><span class="lbl">dari ${fmtIDR(tot[1])} nasabah churn</span></div>`;
+}
+
+/* ---------- tab 4 ---------- */
+$("ket-faktor").innerHTML=`Faktor yang paling memengaruhi prediksi model <b>${DATA.nama_utama}</b>. Makin panjang batang, makin besar penurunan ROC-AUC saat faktor itu diacak — artinya makin penting.`;
+{
+  const d=DATA.importance,max=Math.max(...d.nilai)||1,W=760,rh=34,H=40+d.label.length*rh+20;
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  d.label.forEach((lb,i)=>{
+    const y=30+i*rh,w=d.nilai[i]/max*(W-260);
+    s+=`<rect x="180" y="${y}" width="${Math.max(w,2)}" height="22" rx="5" fill="#2563eb"/>
+        <text x="172" y="${y+16}" font-size="13" text-anchor="end" fill="#334155">${lb}</text>
+        <text x="${186+Math.max(w,2)}" y="${y+16}" font-size="12" fill="#64748b">${d.nilai[i].toFixed(3)}</text>`;
+  });
+  s+=`</svg>`;
+  $("g-faktor").innerHTML=s;
+}
+
+/* ---------- tab 5: batch CSV ---------- */
+$("unduh-contoh").addEventListener("click",e=>{
+  e.preventDefault();
+  const blob=new Blob([DATA.contoh_csv],{type:"text/csv"});
+  $("unduh-contoh").href=URL.createObjectURL(blob);
+  $("unduh-contoh").download="contoh_nasabah.csv";
+});
+const zona=$("zona"),fcsv=$("file-csv");
+zona.addEventListener("click",()=>fcsv.click());
+zona.addEventListener("dragover",e=>{e.preventDefault();zona.classList.add("aktif")});
+zona.addEventListener("dragleave",()=>zona.classList.remove("aktif"));
+let fileDipilih=null;
+zona.addEventListener("drop",e=>{e.preventDefault();zona.classList.remove("aktif");if(e.dataTransfer.files[0])pilihFile(e.dataTransfer.files[0])});
+fcsv.addEventListener("change",()=>{if(fcsv.files[0])pilihFile(fcsv.files[0])});
+function pilihFile(f){
+  fileDipilih=f;
+  zona.textContent="📄 "+f.name+" ("+fmtIDR(Math.round(f.size/1024))+" KB) — klik untuk ganti file";
+  zona.classList.add("aktif");
+}
+
+function parseCSV(teks){
+  const baris=[];let cur=[],dq=false,sel="";
+  for(let i=0;i<teks.length;i++){
+    const c=teks[i];
+    if(dq){
+      if(c==='"'){ if(teks[i+1]==='"'){sel+='"';i++;} else dq=false; }
+      else sel+=c;
+    }else{
+      if(c==='"')dq=true;
+      else if(c===","){cur.push(sel);sel="";}
+      else if(c==="\n"){cur.push(sel);sel="";baris.push(cur);cur=[];}
+      else if(c!=="\r")sel+=c;
+    }
+  }
+  if(sel||cur.length){cur.push(sel);baris.push(cur);}
+  return baris.filter(b=>b.length>1||b[0]!=="");
+}
+const KOLOM=["Geography","Gender"].concat(DATA.fitur_num);
+$("btn-batch").addEventListener("click",()=>{
+  if(!fileDipilih){$("hasil-batch").innerHTML=`<div class="pesan err">⚠️ Silakan pilih file CSV terlebih dahulu.</div>`;return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=parseCSV(reader.result);
+      const head=data[0].map(h=>h.trim());
+      const kurang=KOLOM.filter(c=>!head.includes(c));
+      if(kurang.length){$("hasil-batch").innerHTML=`<div class="pesan err">❌ Kolom berikut belum ada di CSV: ${kurang.join(", ")}</div>`;return;}
+      const idx=KOLOM.map(c=>head.indexOf(c));
+      const out=[head.concat(["probabilitas_churn_%","level_risiko"])];
+      let t=0,s=0,r=0;
+      data.slice(1).forEach(b=>{
+        const baris={};KOLOM.forEach((c,j)=>baris[c]=b[idx[j]]);
+        const p=prediksiBaris(baris);
+        const lv=p>=.5?(t++,"Tinggi"):p>=.3?(s++,"Sedang"):(r++,"Rendah");
+        out.push(b.concat([(p*100).toFixed(2),lv]));
+      });
+      const csv=out.map(b=>b.map(x=>/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x).join(",")).join("\n");
+      const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+      const a=$("unduh-hasil");a.href=URL.createObjectURL(blob);a.download="hasil_prediksi_churn.csv";
+      a.classList.remove("sembunyi");
+      $("hasil-batch").innerHTML=`<div class="pesan ok">✅ Berhasil memproses <b>${fmtIDR(data.length-1)}</b> nasabah. Risiko tinggi: <b>${fmtIDR(t)}</b>, sedang: <b>${fmtIDR(s)}</b>, rendah: <b>${fmtIDR(r)}</b>.</div>`;
+    }catch(e){
+      $("hasil-batch").innerHTML=`<div class="pesan err">❌ Terjadi kesalahan: ${e.message}</div>`;
+    }
+  };
+  reader.readAsText(fileDipilih);
+});
+</script>
+</body>
+</html>
